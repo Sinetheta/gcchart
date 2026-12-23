@@ -76,8 +76,10 @@ Skip prompts with env or flags:
 
 ```bash
 GITHUB_TOKEN=ghp_xxx GITHUB_USER=your-username npx gcchart
-npx gcchart -t ghp_xxx -u your-username -o ./my-charts
+GITHUB_TOKEN=ghp_xxx npx gcchart -u your-username -o ./my-charts
 ```
+
+`-t` / `--token` still works but is deprecated: other local users can read command-line arguments from the process list. Use `GITHUB_TOKEN` or the hidden prompt.
 
 ### Share to X
 

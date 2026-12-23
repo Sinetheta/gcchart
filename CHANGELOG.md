@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   image is now piped to wl-copy / xclip / xsel on stdin with no temp file; on
   macOS and Windows it is written inside a private `mkdtemp` directory that is
   removed afterwards.
+- Deprecated the CLI's `-t` / `--token` flag, because command-line arguments
+  are visible to other local users through `ps` and `/proc`. It still works,
+  but now prints a warning recommending `GITHUB_TOKEN` or the hidden prompt.
+  The `-t` example was removed from `--help` and the READMEs.
 
 ## [1.1.0] - 2026-05-11
 

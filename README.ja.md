@@ -76,8 +76,10 @@ CLI の流れ：
 
 ```bash
 GITHUB_TOKEN=ghp_xxx GITHUB_USER=your-username npx gcchart
-npx gcchart -t ghp_xxx -u your-username -o ./my-charts
+GITHUB_TOKEN=ghp_xxx npx gcchart -u your-username -o ./my-charts
 ```
+
+`-t` / `--token` も引き続き使えますが非推奨です（コマンドライン引数はプロセス一覧から他のローカルユーザーに見えるため）。`GITHUB_TOKEN` か非表示の入力プロンプトを使ってください。
 
 ### X (Twitter) へのシェア
 

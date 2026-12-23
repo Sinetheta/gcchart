@@ -24,17 +24,18 @@ Usage:
   npx gcchart [options]
 
 Options:
-  -t, --token <token>     GitHub token (or GITHUB_TOKEN env, or prompt)
+  -t, --token <token>     Deprecated: visible to other local users in the
+                          process list. Use GITHUB_TOKEN or the prompt.
   -u, --user  <username>  GitHub username (or GITHUB_USER env, or prompt)
   -o, --out   <dir>       Output directory (default: ./contribution-chart)
       --no-share          Skip the "share to X" prompt at the end
   -h, --help              Show this help
   -v, --version           Show version
 
-If --token / --user are omitted and the corresponding env vars aren't set,
-they're requested interactively (the token prompt is hidden - it won't
-appear in your shell history). In non-TTY environments (CI, pipes) you must
-supply both via flag or env var.
+If GITHUB_TOKEN / --user are not set, they're requested interactively (the
+token prompt is hidden - it won't appear in your shell history or the process
+list). In non-TTY environments (CI, pipes) set GITHUB_TOKEN and pass --user or
+set GITHUB_USER.
 
 Get a token at https://github.com/settings/tokens (classic):
   - read:user            public contributions only
@@ -44,7 +45,7 @@ Get a token at https://github.com/settings/tokens (classic):
 
 Example:
   GITHUB_TOKEN=ghp_xxx GITHUB_USER=your-name npx gcchart
-  npx gcchart -t ghp_xxx -u your-name -o ./out
+  GITHUB_TOKEN=ghp_xxx npx gcchart -u your-name -o ./out
 `.trim();
 
 function parseArgs(argv: string[]): { args: Partial<CliArgs>; help?: boolean; version?: boolean } {
@@ -185,6 +186,14 @@ async function main() {
   const outDir = path.resolve(process.cwd(), parsed.args.outDir ?? "contribution-chart");
 
   p.intro("gcchart");
+
+  if (parsed.args.token) {
+    p.log.warn(
+      "--token / -t is deprecated: command-line arguments are visible to other local users " +
+        "(ps, /proc) and are often saved in shell history. Set GITHUB_TOKEN instead, or omit " +
+        "the token to be prompted for it (hidden input).",
+    );
+  }
 
   const { token, user } = await resolveCredentials({
     token: parsed.args.token ?? process.env.GITHUB_TOKEN,
