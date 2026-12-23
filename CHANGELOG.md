@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are visible to other local users through `ps` and `/proc`. It still works,
   but now prints a warning recommending `GITHUB_TOKEN` or the hidden prompt.
   The `-t` example was removed from `--help` and the READMEs.
+- The CLI no longer writes its SVGs and `index.html` through a symlink that
+  already exists in the output folder. Each file is written to a temp file in
+  the same folder and renamed into place, which replaces the link instead of
+  writing to whatever it points at.
 
 ## [1.1.0] - 2026-05-11
 

@@ -5,8 +5,9 @@
  * output directory, then optionally walks the user through sharing one of the
  * variants on X (Twitter) with the image pre-loaded into the clipboard.
  */
-import { writeFile, mkdir } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { writeFileReplacing } from "./fs.js";
 import * as p from "@clack/prompts";
 import { fetchContributions, fetchUserCreatedAt } from "./github.js";
 import { renderAllVariants, buildPreviewHtml, VARIANTS } from "./preview.js";
@@ -221,7 +222,7 @@ async function main() {
   await mkdir(outDir, { recursive: true });
   const variantBuckets = await renderAllVariants(series, outDir, user);
   const html = buildPreviewHtml(`gcchart / @${user}`, user, series, variantBuckets);
-  await writeFile(path.join(outDir, "index.html"), html, "utf8");
+  await writeFileReplacing(path.join(outDir, "index.html"), html, "utf8");
   p.log.success(`Wrote ${VARIANTS.length * 2} SVGs + index.html to ${outDir}`);
 
   // Skip the share prompt entirely if --no-share or non-TTY (CI / piped use).

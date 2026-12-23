@@ -3,8 +3,8 @@
  * Renders each variant in both light and dark, and builds an interactive page
  * with a Light/Dark toggle and copy-pasteable Markdown snippets.
  */
-import { writeFile } from "node:fs/promises";
 import path from "node:path";
+import { writeFileReplacing } from "./fs.js";
 import { aggregate, autoGranularity } from "./aggregate.js";
 import { renderSVG } from "./svg/index.js";
 import { bucketTooltipJson, GEOMETRY } from "./svg/common.js";
@@ -71,7 +71,7 @@ export async function renderAllVariants(
     for (const theme of ["light", "dark"] as const) {
       const r = renderVariant(series, v, theme, user);
       const file = path.join(outDir, `${v.name}-${theme}.svg`);
-      await writeFile(file, r.svg, "utf8");
+      await writeFileReplacing(file, r.svg, "utf8");
       console.log(`wrote ${file} (${(r.svg.length / 1024).toFixed(1)} KB)`);
       if (theme === "light") lightSvg = r.svg;
       else darkSvg = r.svg;
