@@ -91,7 +91,7 @@ The action's input parameters (listed in the [README's Inputs table](../README.m
           commit_message: "chore: update contribution chart"
 ```
 
-Parameters with a default (everything except none-required ones) can be omitted entirely.
+Every input has a default, so any of them can be omitted entirely.
 
 ---
 

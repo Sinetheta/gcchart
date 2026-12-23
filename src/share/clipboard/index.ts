@@ -1,6 +1,6 @@
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { writeFile, unlink } from "node:fs/promises";
+import path from "node:path";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { macOSProvider } from "./macos.js";
 import { linuxProvider } from "./linux.js";
 import { windowsProvider } from "./windows.js";
@@ -23,8 +23,11 @@ async function pickProvider(): Promise<ClipboardProvider | null> {
  * Copies a PNG buffer to the system clipboard so it can be pasted into the
  * X (Twitter) post composer (or anywhere else) with Ctrl+V / Cmd+V.
  *
- * Internally writes to a temp file because most CLI clipboard tools handle
- * file paths more reliably than piped binary data.
+ * Providers that read stdin (Linux) get the bytes directly. The others
+ * (macOS osascript, Windows PowerShell) need a file, which is written inside a
+ * fresh private directory from mkdtemp, never at a predictable path in the
+ * shared temp dir, so another local user can't pre-plant a symlink there or
+ * swap the image before the clipboard tool reads it.
  */
 export async function copyPngToClipboard(png: Buffer, filename: string): Promise<ClipboardResult> {
   const provider = await pickProvider();
@@ -32,12 +35,17 @@ export async function copyPngToClipboard(png: Buffer, filename: string): Promise
     return { success: false, error: noProviderError() };
   }
 
-  const tempPath = join(tmpdir(), filename);
+  if ("copyImageData" in provider) {
+    return provider.copyImageData(png);
+  }
+
+  const tmpDir = await mkdtemp(path.join(tmpdir(), "gcchart-"));
   try {
-    await writeFile(tempPath, png);
+    const tempPath = path.join(tmpDir, path.basename(filename));
+    await writeFile(tempPath, png, { flag: "wx" });
     return await provider.copyImage(tempPath);
   } finally {
-    await unlink(tempPath).catch(() => {});
+    await rm(tmpDir, { recursive: true, force: true }).catch(() => {});
   }
 }
 

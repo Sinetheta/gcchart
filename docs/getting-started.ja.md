@@ -91,7 +91,7 @@ Action の入力パラメータ（[README の入力パラメータ表](../README
           commit_message: "chore: update contribution chart"
 ```
 
-デフォルト値があるパラメータ（必須以外すべて）は、まるごと省略可能です。
+すべてのパラメータにデフォルト値があるため、どれもまるごと省略可能です。
 
 ---
 

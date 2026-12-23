@@ -69,15 +69,17 @@ The CLI will:
 
 1. Prompt for **GitHub username** + **token** (token input is hidden)
 2. Fetch your contributions and render every variant
-3. Open `contribution-chart/index.html` for previewing + copy-pasteable Markdown
+3. Write every SVG plus `contribution-chart/index.html` - open it in a browser to preview and copy Markdown
 4. Offer to share one variant on X (Twitter)
 
 Skip prompts with env or flags:
 
 ```bash
 GITHUB_TOKEN=ghp_xxx GITHUB_USER=your-username npx gcchart
-npx gcchart -t ghp_xxx -u your-username -o ./my-charts
+GITHUB_TOKEN=ghp_xxx npx gcchart -u your-username -o ./my-charts
 ```
+
+`-t` / `--token` still works but is deprecated: other local users can read command-line arguments from the process list. Use `GITHUB_TOKEN` or the hidden prompt.
 
 ### Share to X
 
@@ -169,7 +171,7 @@ The action commits the SVG to the `output` branch (force-pushed every run - don'
 
 | Option | Values | Default | Description |
 |---|---|---|---|
-| `period` | positive integer (days) | `365` | Time range in days. No upper bound; auto-clamped to your account creation date |
+| `period` | positive integer (days) | `365` | Time range in days, capped at `7300` (20 years). Also clamped to your account creation date |
 | `granularity` | `day` \| `week` \| `month` | `auto` | Aggregation. When `auto`: `day` for ≤ 90 days, `week` for ≤ 2 years, `month` beyond |
 | `cumulative` | `true` \| `false` | `true` | Overlay the running total line (labeled `Total`) on a secondary axis |
 | `style` | `sketchy` \| `clean` | `sketchy` | Rendering style. `sketchy` is hand-drawn; `clean` is a formal line drawing |
@@ -215,14 +217,24 @@ outputs: |
 
 #### Force Light / Dark with `<picture>`
 
+Options are applied when the action generates the file, not when the image is fetched - `raw.githubusercontent.com` ignores query strings. Generate one file per theme:
+
+```yaml
+outputs: |
+  contributions-light.svg?theme=light
+  contributions-dark.svg?theme=dark
+```
+
+Then reference both files:
+
 ```markdown
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://.../contributions.svg?theme=dark" />
-  <img src="https://.../contributions.svg?theme=light" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/your-username/your-username/output/contributions-dark.svg" />
+  <img src="https://raw.githubusercontent.com/your-username/your-username/output/contributions-light.svg" />
 </picture>
 ```
 
-`theme=auto` (the default) already handles Light/Dark inside a single SVG, so this is normally unnecessary.
+`theme=auto` (the default) already switches Light/Dark inside a single SVG, following the viewer's OS setting. Use `<picture>` when you want the chart to follow the viewer's GitHub theme setting instead.
 
 ### How it works
 

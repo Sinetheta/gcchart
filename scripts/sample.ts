@@ -3,10 +3,11 @@
  * Run with: npm run sample
  * Outputs land in ./sample/ (sibling of ./out/, which holds real-data output).
  */
-import { writeFile, mkdir } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import type { ContribSeries } from "../src/types.js";
 import { renderAllVariants, buildPreviewHtml } from "../src/preview.js";
+import { writeFileReplacing } from "../src/fs.js";
 
 function seeded(seed: number): () => number {
   let s = seed;
@@ -60,7 +61,7 @@ async function main() {
   const variantBuckets = await renderAllVariants(series, outDir, SAMPLE_USER);
 
   const html = buildPreviewHtml("gcchart / sample", "USER", series, variantBuckets);
-  await writeFile(path.join(outDir, "index.html"), html, "utf8");
+  await writeFileReplacing(path.join(outDir, "index.html"), html, "utf8");
   console.log(`wrote ${path.join(outDir, "index.html")}`);
 }
 

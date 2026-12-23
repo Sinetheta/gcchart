@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- The CLI's share flow no longer writes the PNG to a predictable path in the
+  shared temp directory, where another local user could pre-plant a symlink
+  to clobber your files or swap the image before it was copied. On Linux the
+  image is now piped to wl-copy / xclip / xsel on stdin with no temp file; on
+  macOS and Windows it is written inside a private `mkdtemp` directory that is
+  removed afterwards.
+- Deprecated the CLI's `-t` / `--token` flag, because command-line arguments
+  are visible to other local users through `ps` and `/proc`. It still works,
+  but now prints a warning recommending `GITHUB_TOKEN` or the hidden prompt.
+  The `-t` example was removed from `--help` and the READMEs.
+- The CLI no longer writes its SVGs and `index.html` through a symlink that
+  already exists in the output folder. Each file is written to a temp file in
+  the same folder and renamed into place, which replaces the link instead of
+  writing to whatever it points at.
+
 ## [1.1.0] - 2026-05-11
 
 ### Added

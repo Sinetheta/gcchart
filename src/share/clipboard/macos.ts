@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
-import type { ClipboardProvider, ClipboardResult } from "./types.js";
+import type { FileClipboardProvider, ClipboardResult } from "./types.js";
 import { DEFAULT_TIMEOUT_MS } from "./types.js";
 
-export const macOSProvider: ClipboardProvider = {
+export const macOSProvider: FileClipboardProvider = {
   name: "macOS (osascript)",
 
   async isAvailable(): Promise<boolean> {
