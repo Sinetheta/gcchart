@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { chmod, lstat, rename, unlink, writeFile } from "node:fs/promises";
+import { lstat, open, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 
 /**
@@ -24,9 +24,17 @@ export async function writeFileReplacing(
   const tmp = path.join(dir, `.${path.basename(file)}.${randomBytes(8).toString("hex")}.tmp`);
   const existingMode = await regularFileMode(file);
   try {
-    await writeFile(tmp, data, { encoding, flag: "wx", mode: existingMode ?? 0o666 });
-    // umask may have narrowed the creation mode; restore the exact old bits.
-    if (existingMode !== undefined) await chmod(tmp, existingMode);
+    // Write and chmod through the handle opened by the exclusive create, never
+    // by path again: if someone swaps the temp path for a symlink, a path-based
+    // chmod would follow it and change some other file's permissions.
+    const fh = await open(tmp, "wx", existingMode ?? 0o666);
+    try {
+      await fh.writeFile(data, { encoding });
+      // umask may have narrowed the creation mode; restore the exact old bits.
+      if (existingMode !== undefined) await fh.chmod(existingMode);
+    } finally {
+      await fh.close();
+    }
     await rename(tmp, file);
   } catch (err) {
     await unlink(tmp).catch(() => {});
