@@ -21,7 +21,7 @@ npm run sample    # regenerate sample/*.svg + sample/index.html from synthetic d
 GITHUB_TOKEN=ghp_xxx GITHUB_USER=someone npm run fetch   # run the CLI from source via tsx
 ```
 
-There is no test suite or linter beyond `tsc`. CI (`.github/workflows/ci.yml`) runs lint, build, then **sample drift check**: it re-runs `npm run sample` and fails if `sample/` differs from what's committed.
+There is no test suite or linter beyond `tsc`. CI (`.github/workflows/ci.yml`) runs lint, build, then **sample drift check**: it re-runs `npm run sample` and fails if `git diff` shows changes to tracked files under `sample/`. Newly generated files are untracked, so the check misses them: commit any new `sample/` files yourself.
 
 ## Data pipeline
 

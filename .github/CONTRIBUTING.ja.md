@@ -35,7 +35,7 @@ npm run build
 - 変更は焦点を絞って、1 つの関心ごとにつき 1 PR
 - レンダリングコードを変更した場合は `npm run sample` を実行し、更新された `sample/` の SVG をコミットしてください（README の hero 画像はここから読み込まれています）
 - `CHANGELOG.md` を `## [Unreleased]` 見出しの下に更新
-- `npm run lint` と `npm run build` がパスすることを確認。CI は `npm run sample` も再実行し、`sample/` に未コミットの差分があると失敗します
+- `npm run lint` と `npm run build` がパスすることを確認。CI は `npm run sample` も再実行し、`sample/` 内の追跡済みファイルに差分があると失敗します。新しく生成された未追跡ファイルは検出されないため、`git status` を確認して新しい `sample/` ファイルもコミットしてください
 - 英語ドキュメントを更新したら日本語版（`*.ja.md`）も合わせて更新
 
 ## プロジェクト構成
