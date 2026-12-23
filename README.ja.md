@@ -69,7 +69,7 @@ CLI の流れ：
 
 1. **GitHub ユーザー名** と **トークン** を対話で取得（トークン入力は非表示）
 2. contribution データを取得して全バリエーションをレンダリング
-3. `contribution-chart/index.html` をブラウザで開けばプレビュー＋ Markdown コピー可能
+3. 全 SVG と `contribution-chart/index.html` を書き出し（ブラウザで開けばプレビュー＋ Markdown コピー可能）
 4. X (Twitter) シェアの対話プロンプト
 
 対話をスキップする場合：
@@ -168,7 +168,7 @@ Action が contribution を取得・SVG を生成し、`output` ブランチに 
 
 | オプション | 値 | デフォルト | 説明 |
 |---|---|---|---|
-| `period` | 正の整数（日数） | `365` | 表示する期間（日数）。上限なし。アカウント作成日以降に自動クランプ |
+| `period` | 正の整数（日数） | `365` | 表示する期間（日数）。上限は `7300`（20 年）。アカウント作成日以降に自動クランプ |
 | `granularity` | `day` \| `week` \| `month` | `auto` | 集約粒度。`auto` の場合は `period` から自動選択（〜90 日: `day` / 〜2 年: `week` / それ以上: `month`） |
 | `cumulative` | `true` \| `false` | `true` | 第 2 軸に累積折れ線（凡例上は `Total`）を重ねる |
 | `style` | `sketchy` \| `clean` | `sketchy` | 描画スタイル。`sketchy` は手書き風、`clean` はフォーマルな線画 |
@@ -214,14 +214,24 @@ outputs: |
 
 #### `<picture>` で Light / Dark を強制
 
+オプションは Action がファイルを生成する時点で適用されます。画像取得時ではありません（`raw.githubusercontent.com` はクエリ文字列を無視します）。テーマごとにファイルを生成してください：
+
+```yaml
+outputs: |
+  contributions-light.svg?theme=light
+  contributions-dark.svg?theme=dark
+```
+
+その上で両方のファイルを参照します：
+
 ```markdown
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://.../contributions.svg?theme=dark" />
-  <img src="https://.../contributions.svg?theme=light" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/your-username/your-username/output/contributions-dark.svg" />
+  <img src="https://raw.githubusercontent.com/your-username/your-username/output/contributions-light.svg" />
 </picture>
 ```
 
-`theme=auto`（デフォルト）は単一 SVG 内で Light / Dark を自動切替するため、通常はこの設定は不要です。
+`theme=auto`（デフォルト）は単一 SVG 内で viewer の OS 設定に従って Light / Dark を自動切替します。viewer の GitHub テーマ設定に追従させたい場合は `<picture>` を使ってください。
 
 ### 仕組み
 

@@ -35,7 +35,8 @@ npm run build
 - If you change the rendering code, run `npm run sample` and commit the
   updated `sample/` SVGs (the README hero image is sourced from there)
 - Update `CHANGELOG.md` under an `## [Unreleased]` heading
-- Make sure `npm run lint` and `npm run build` pass
+- Make sure `npm run lint` and `npm run build` pass. CI also re-runs `npm run sample` and fails if `sample/` has uncommitted changes
+- Update the Japanese docs (`*.ja.md`) alongside the English ones
 
 ## Project layout
 
