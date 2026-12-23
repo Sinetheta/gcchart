@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- The CLI's share flow no longer writes the PNG to a predictable path in the
+  shared temp directory, where another local user could pre-plant a symlink
+  to clobber your files or swap the image before it was copied. On Linux the
+  image is now piped to wl-copy / xclip / xsel on stdin with no temp file; on
+  macOS and Windows it is written inside a private `mkdtemp` directory that is
+  removed afterwards.
+
 ## [1.1.0] - 2026-05-11
 
 ### Added

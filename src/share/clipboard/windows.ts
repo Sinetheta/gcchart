@@ -1,6 +1,6 @@
 import { spawn, execFile } from "node:child_process";
 import { promisify } from "node:util";
-import type { ClipboardProvider, ClipboardResult } from "./types.js";
+import type { FileClipboardProvider, ClipboardResult } from "./types.js";
 import { DEFAULT_TIMEOUT_MS } from "./types.js";
 
 const exec = promisify(execFile);
@@ -14,7 +14,7 @@ async function toWindowsPath(linuxPath: string): Promise<string> {
   return stdout.trim();
 }
 
-export const windowsProvider: ClipboardProvider = {
+export const windowsProvider: FileClipboardProvider = {
   name: isWSL ? "Windows (via WSL)" : "Windows",
 
   async isAvailable(): Promise<boolean> {

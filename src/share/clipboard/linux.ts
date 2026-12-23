@@ -1,27 +1,19 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
-import { createReadStream } from "node:fs";
-import type { ClipboardProvider, ClipboardResult } from "./types.js";
+import type { DataClipboardProvider, ClipboardResult } from "./types.js";
 import { DEFAULT_TIMEOUT_MS } from "./types.js";
 
 interface LinuxTool {
   cmd: string;
-  args: (imagePath: string) => string[];
-  /** Whether the image data must be piped via stdin (vs. passed as a file path). */
-  usesStdin: boolean;
+  args: string[];
   name: string;
 }
 
-// Wayland first, then X11 fallbacks.
+// Wayland first, then X11 fallbacks. Every tool reads the PNG from stdin, so
+// no temp file is ever written (xclip's `-i` with no file name reads stdin).
 const TOOLS: LinuxTool[] = [
-  { cmd: "wl-copy", args: () => ["--type", "image/png"], usesStdin: true, name: "wl-copy (Wayland)" },
-  {
-    cmd: "xclip",
-    args: (p) => ["-selection", "clipboard", "-t", "image/png", "-i", p],
-    usesStdin: false,
-    name: "xclip (X11)",
-  },
-  { cmd: "xsel", args: () => ["--clipboard", "--input", "--type", "image/png"], usesStdin: true, name: "xsel (X11)" },
+  { cmd: "wl-copy", args: ["--type", "image/png"], name: "wl-copy (Wayland)" },
+  { cmd: "xclip", args: ["-selection", "clipboard", "-t", "image/png", "-i"], name: "xclip (X11)" },
+  { cmd: "xsel", args: ["--clipboard", "--input", "--type", "image/png"], name: "xsel (X11)" },
 ];
 
 const whichCache = new Map<string, boolean>();
@@ -38,19 +30,17 @@ async function cmdExists(cmd: string): Promise<boolean> {
   return exists;
 }
 
-function runTool(tool: LinuxTool, imagePath: string): Promise<ClipboardResult> {
+function runTool(tool: LinuxTool, png: Buffer): Promise<ClipboardResult> {
   return new Promise((resolve) => {
-    const args = tool.args(imagePath);
-    const proc = spawn(tool.cmd, args, {
-      stdio: [tool.usesStdin ? "pipe" : "ignore", "pipe", "pipe"],
-    });
+    const proc = spawn(tool.cmd, tool.args, { stdio: ["pipe", "pipe", "pipe"] });
     const timer = setTimeout(() => proc.kill("SIGKILL"), DEFAULT_TIMEOUT_MS);
     let stderr = "";
     proc.stderr?.on("data", (d) => (stderr += d.toString()));
 
-    if (tool.usesStdin && proc.stdin && existsSync(imagePath)) {
-      createReadStream(imagePath).pipe(proc.stdin);
-    }
+    // A tool that exits early closes the pipe (EPIPE); the exit handler
+    // reports the failure, so swallow the stream error instead of crashing.
+    proc.stdin.on("error", () => {});
+    proc.stdin.end(png);
 
     proc.on("error", (err) => {
       clearTimeout(timer);
@@ -64,7 +54,7 @@ function runTool(tool: LinuxTool, imagePath: string): Promise<ClipboardResult> {
   });
 }
 
-export const linuxProvider: ClipboardProvider = {
+export const linuxProvider: DataClipboardProvider = {
   name: "Linux",
 
   async isAvailable(): Promise<boolean> {
@@ -78,12 +68,12 @@ export const linuxProvider: ClipboardProvider = {
     return false;
   },
 
-  async copyImage(imagePath: string): Promise<ClipboardResult> {
+  async copyImageData(png: Buffer): Promise<ClipboardResult> {
     const tried: string[] = [];
     for (const tool of TOOLS) {
       if (!(await cmdExists(tool.cmd))) continue;
       tried.push(tool.name);
-      const r = await runTool(tool, imagePath);
+      const r = await runTool(tool, png);
       if (r.success) return r;
     }
     if (tried.length === 0) {
